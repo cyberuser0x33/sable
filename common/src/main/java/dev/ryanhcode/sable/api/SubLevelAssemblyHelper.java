@@ -406,7 +406,7 @@ public class SubLevelAssemblyHelper {
 
                 final LevelChunk chunk = resultingAccelerator.getChunk(SectionPos.blockToSectionCoord(newPos.getX()), SectionPos.blockToSectionCoord(newPos.getZ()));
 
-                chunk.setBlockState(newPos, subLevelState, true);
+                chunk.setBlockState(newPos, subLevelState, Block.UPDATE_MOVE_BY_PISTON);
                 states.add(subLevelState);
 
                 final BlockEntity newBlockEntity = resultingLevel.getBlockEntity(newPos);
@@ -449,7 +449,7 @@ public class SubLevelAssemblyHelper {
                         SectionPos.blockToSectionCoord(block.getZ()));
 
                 level.onBlockStateChange(block, chunk.getBlockState(block), airState);
-                chunk.setBlockState(block, airState, true);
+                chunk.setBlockState(block, airState, Block.UPDATE_MOVE_BY_PISTON);
             } catch (final Exception e) {
                 Sable.LOGGER.error("Failed to destroy old block during assembly {}", block, e);
             }

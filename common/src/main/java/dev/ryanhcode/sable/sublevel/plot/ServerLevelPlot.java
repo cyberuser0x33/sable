@@ -273,7 +273,7 @@ public class ServerLevelPlot extends LevelPlot {
                 final List<Entity> entities = section.getEntities().toList();
 
                 for (final Entity entity : entities) {
-                    if (entity.getType().is(SableTags.DESTROY_WITH_SUB_LEVEL)) {
+                    if (entity.getType().builtInRegistryHolder().is(SableTags.DESTROY_WITH_SUB_LEVEL)) {
                         entity.remove(Entity.RemovalReason.KILLED);
                     } else {
                         EntitySubLevelUtil.kickEntity(subLevel, entity);
@@ -322,7 +322,7 @@ public class ServerLevelPlot extends LevelPlot {
         final LevelChunkSection[] sections = new LevelChunkSection[sectionCount];
 
         for (int i = 0; i < sectionCount; ++i) {
-            sections[i] = new LevelChunkSection(level.registryAccess().registryOrThrow(Registries.BIOME));
+            sections[i] = new LevelChunkSection(level.registryAccess().lookupOrThrow(Registries.BIOME));
         }
 
         final LevelChunk chunk = new LevelChunk(level, pos, UpgradeData.EMPTY, new LevelChunkTicks<>(), new LevelChunkTicks<>(), 0L, sections, null, null);
@@ -470,7 +470,7 @@ public class ServerLevelPlot extends LevelPlot {
                         .promotePartial(string -> logLoadingErrors(ChunkPos.unpack(chunkPos), chunk.getSectionYFromSectionIndex(yIndex), string))
                         .getOrThrow(ChunkSerializer.ChunkReadException::new);
 
-                final Registry<Biome> biomeRegistry = level.registryAccess().registryOrThrow(Registries.BIOME);
+                final Registry<Biome> biomeRegistry = level.registryAccess().lookupOrThrow(Registries.BIOME);
                 final PalettedContainer<Holder<Biome>> biomeContainer = new PalettedContainer<>(biomeRegistry.asHolderIdMap(), biomeRegistry.getHolderOrThrow(this.biome), PalettedContainer.Strategy.SECTION_BIOMES);
 
                 sections[yIndex] = new LevelChunkSection(palettedContainer, biomeContainer);

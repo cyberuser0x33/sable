@@ -85,7 +85,7 @@ public class EntitySubLevelUtil {
     }
 
     public static boolean shouldKick(final Entity entity) {
-        return !entity.getType().is(SableTags.RETAIN_IN_SUB_LEVEL);
+        return !entity.getType().builtInRegistryHolder().is(SableTags.RETAIN_IN_SUB_LEVEL);
     }
 
     @Nullable

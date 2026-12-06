@@ -22,7 +22,7 @@ public abstract class AbstractMinecartMixin extends Entity {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void sable$postTick(final CallbackInfo ci) {
-        if (!this.getType().is(SableTags.DESTROY_WHEN_LEAVING_PLOT)) {
+        if (!this.getType().builtInRegistryHolder().is(SableTags.DESTROY_WHEN_LEAVING_PLOT)) {
             return;
         }
 
