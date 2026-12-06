@@ -138,3 +138,8 @@ runs/
 macos/*.dmg
 
 **/.intentionally-empty-file.o
+
+# mrgfile
+.mrgignore
+mrg-*.txt
+mrg-*/
