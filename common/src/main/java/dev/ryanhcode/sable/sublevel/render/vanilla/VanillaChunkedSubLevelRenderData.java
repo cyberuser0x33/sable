@@ -205,9 +205,9 @@ public class VanillaChunkedSubLevelRenderData implements SubLevelRenderData {
         if (this.dirtyRenderSections.isEmpty()) {
             return;
         }
+
         final ProfilerFiller profiler = Profiler.get();
-        final ProfilerFiller profiler = Minecraft.getInstance().getProfiler();
-        final Vector3d cameraPos = JOMLConversion.atCenterOf(camera.getBlockPosition()).sub(8, 8, 8);
+        final Vector3d cameraPos = JOMLConversion.atCenterOf(camera.blockPosition()).sub(8, 8, 8);
         this.subLevel.logicalPose().transformPositionInverse(cameraPos);
 
         for (final SectionRenderDispatcher.RenderSection renderSection : this.dirtyRenderSections) {
@@ -295,8 +295,8 @@ public class VanillaChunkedSubLevelRenderData implements SubLevelRenderData {
         if (shader.FOG_COLOR != null) {
             final WaterOcclusionContainer<?> container = WaterOcclusionContainer.getContainer(this.subLevel.getLevel());
 
-            final Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-            final WaterOcclusionRegion occludingRegion = container.getOccludingRegion(camera.getPosition());
+            final Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+            final WaterOcclusionRegion occludingRegion = container.getOccludingRegion(camera.position());
 
             // TODO: Redo to swap to main fog instead of just getting rid of it
             if (occludingRegion != null && Sable.HELPER.getContaining(this.subLevel.getLevel(), occludingRegion.getVolume().getMinBlockPos()) == this.subLevel) {

@@ -68,10 +68,10 @@ public class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRenderDi
         if (this.sectionRenderDispatcher != null) {
             final Minecraft minecraft = Minecraft.getInstance();
             this.sectionRenderDispatcher.setCamera(camera.position());
+
             Profiler.get().push("sub_level_upload");
-            minecraft.getProfiler().push("sub_level_upload");
             this.sectionRenderDispatcher.uploadAllPendingUploads();
-            minecraft.getProfiler().pop();
+            Profiler.get().pop();
         }
     }
 

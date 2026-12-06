@@ -77,8 +77,8 @@ public abstract class PathNavigationMixin {
                 final Pose3d pose = trackingSubLevel.logicalPose();
                 final Vec3 localMobPosition = pose.transformPositionInverse(this.mob.position());
                 final BlockPos localMobBlockPosition = BlockPos.containing(localMobPosition);
+
                 Profiler.get().push("pathfind_sub_level");
-                this.level.getProfiler().push("pathfind_sub_level");
 
                 // turn global set to local
                 final Set<BlockPos> localSet = new ObjectOpenHashSet<>();
@@ -88,7 +88,7 @@ public abstract class PathNavigationMixin {
                         localSet.add(globalPos);
                         continue;
                     }
-                    final Vec3 globalPosVec = globalPos.getCenter();
+                    final Vec3 globalPosVec = Vec3.atCenterOf(globalPos);
                     final Vec3 localPosVec = pose.transformPositionInverse(globalPosVec);
                     localSet.add(BlockPos.containing(localPosVec));
                 }
@@ -97,7 +97,7 @@ public abstract class PathNavigationMixin {
                 final int k = (int) (f + (float) i);
                 final PathNavigationRegion pathNavigationRegion = new PathNavigationRegion(this.level, blockPos.offset(-k, -k, -k), blockPos.offset(k, k, k));
                 final Path path = this.pathFinder.findPath(pathNavigationRegion, this.mob, localSet, f, j, this.maxVisitedNodesMultiplier);
-                this.level.getProfiler().pop();
+                Profiler.get().pop();
                 if (path != null && path.getTarget() != null) {
                     this.targetPos = path.getTarget();
                     this.reachRange = j;
