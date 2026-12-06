@@ -1,10 +1,11 @@
 package dev.ryanhcode.sable.sublevel.render.dispatcher;
 
+import net.minecraft.util.profiling.Profiler;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.render.SubLevelRenderData;
 import dev.ryanhcode.sable.sublevel.render.vanilla.VanillaChunkedSubLevelRenderData;
 import dev.ryanhcode.sable.sublevel.render.vanilla.VanillaSingleSubLevelRenderData;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -66,8 +67,8 @@ public class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRenderDi
     public void preRenderChunks(final Camera camera) {
         if (this.sectionRenderDispatcher != null) {
             final Minecraft minecraft = Minecraft.getInstance();
-            this.sectionRenderDispatcher.setCamera(camera.getPosition());
-
+            this.sectionRenderDispatcher.setCamera(camera.position());
+            Profiler.get().push("sub_level_upload");
             minecraft.getProfiler().push("sub_level_upload");
             this.sectionRenderDispatcher.uploadAllPendingUploads();
             minecraft.getProfiler().pop();

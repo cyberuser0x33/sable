@@ -86,7 +86,7 @@ public class ExecuteCommandMixin {
 
                                             for (final SubLevel subLevel : SubLevelArgumentType.getSubLevels(commandContext, "sub_levels")) {
                                                 final LevelPlot plot = subLevel.getPlot();
-                                                final Vec3 center = plot.getCenterBlock().getCenter();
+                                                final Vec3 center = Vec3.atCenterOf(plot.getCenterBlock());
                                                 list.add(commandContext.getSource().withLevel((ServerLevel) subLevel.getLevel()).withPosition(center).withRotation(new Vec2(0, 0)));
                                             }
 

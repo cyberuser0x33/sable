@@ -2,7 +2,7 @@ package dev.ryanhcode.sable.sublevel.plot;
 
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.*;
@@ -177,7 +177,7 @@ public class PlotChunkHolder extends ChunkHolder {
      * @return the heat section at that section Y
      */
     public @Nullable HeatDataChunkSection getHeatSection(final int y) {
-        final int index = y - this.chunk.getMinSection();
+        final int index = y - this.chunk.getMinSectionY();
 
         if (index < 0 || index >= this.heatSections.length) {
             return null;
@@ -191,7 +191,7 @@ public class PlotChunkHolder extends ChunkHolder {
      * @param section the heat section to set
      */
     public void setHeatSection(final int y, final HeatDataChunkSection section) {
-        final int index = y - this.chunk.getMinSection();
+        final int index = y - this.chunk.getMinSectionY();
 
         if (index < 0 || index >= this.heatSections.length) {
             return;

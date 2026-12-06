@@ -48,7 +48,7 @@ public class MinecraftMixin {
     @Inject(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;setCameraType(Lnet/minecraft/client/CameraType;)V", shift = At.Shift.BEFORE))
     private void sable$preCycleCameraType(final CallbackInfo ci) {
         if (this.options.getCameraType() == SableCameraTypes.SUB_LEVEL_VIEW_UNLOCKED) {
-            final Camera camera = this.gameRenderer.getMainCamera();
+            final Camera camera = this.gameRenderer.mainCamera();
             ((CameraZoomExtension) camera).sable$setZoomAmount(0.0f);
 
             final SubLevel subLevel = Sable.HELPER.getVehicleSubLevel(this.cameraEntity);

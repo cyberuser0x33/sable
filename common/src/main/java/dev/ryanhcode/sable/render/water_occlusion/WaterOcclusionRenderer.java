@@ -98,7 +98,7 @@ public class WaterOcclusionRenderer {
             return;
         }
 
-        final Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        final Vec3 cameraPos = Minecraft.getInstance().gameRenderer.mainCamera().getPosition();
 
         this.closeBuffer.bind(true);
 

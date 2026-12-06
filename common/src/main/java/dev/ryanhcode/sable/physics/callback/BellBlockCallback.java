@@ -22,7 +22,7 @@ public class BellBlockCallback extends FragileBlockCallback {
 
     @Override
     public CollisionResult onHit(final ServerLevel level, final BlockPos pos, final BlockState state, final Vector3d hitPos) {
-        final Vec3 hitDir = pos.getCenter().subtract(hitPos.x, hitPos.y, hitPos.z);
+        final Vec3 hitDir = Vec3.atCenterOf(pos).subtract(hitPos.x, hitPos.y, hitPos.z);
         final Direction facing = state.getValue(BellBlock.FACING);
         final BellAttachType attachment = state.getValue(BellBlock.ATTACHMENT);
 

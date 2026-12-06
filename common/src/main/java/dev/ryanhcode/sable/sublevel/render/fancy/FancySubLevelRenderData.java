@@ -166,7 +166,7 @@ public class FancySubLevelRenderData implements SubLevelRenderData {
         }
 
         final ClientLevel level = this.subLevel.getLevel();
-        final Vector3d cameraPos = JOMLConversion.atCenterOf(camera.getBlockPosition()).sub(8, 8, 8);
+        final Vector3d cameraPos = JOMLConversion.atCenterOf(camera.blockPosition()).sub(8, 8, 8);
         this.subLevel.logicalPose().transformPositionInverse(cameraPos);
 
         for (final FancySubLevelSectionCompiler.RenderSection section : this.dirtyRenderSections) {

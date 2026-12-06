@@ -93,7 +93,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
     }
 
     public void updateChunkStatus(final ChunkPos chunkPos, final boolean loaded) {
-        final long key = chunkPos.toLong();
+        final long key = chunkPos.pack();
 
         if (!loaded) {
             this.chunksToUnload.add(key);
@@ -116,7 +116,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
             this.queuedUnloads.remove(chunkPos);
         }
 
-        final SubLevelHoldingChunk existingChunk = this.loadedHoldingChunks.get(chunkPos.toLong());
+        final SubLevelHoldingChunk existingChunk = this.loadedHoldingChunks.get(chunkPos.pack());
         if (existingChunk != null) {
             existingChunk.markKeepLoaded();
             return;
@@ -131,7 +131,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
     }
 
     private void processUnload(final ChunkPos chunkPos, final Collection<ServerSubLevel> forceLoaded) {
-        if (!this.loadedHoldingChunks.containsKey(chunkPos.toLong())) {
+        if (!this.loadedHoldingChunks.containsKey(chunkPos.pack())) {
             return;
         }
 
@@ -139,7 +139,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
             Sable.LOGGER.info("Processing unload for chunk {}", chunkPos);
         }
 
-        final BoundingBox3d bounds = new BoundingBox3d(chunkPos.x << 4, -Double.MAX_VALUE, chunkPos.z << 4, (chunkPos.x << 4) + 16, Double.MAX_VALUE, (chunkPos.z << 4) + 16);
+        final BoundingBox3d bounds = new BoundingBox3d(chunkPos.x() << 4, -Double.MAX_VALUE, chunkPos.z() << 4, (chunkPos.x() << 4) + 16, Double.MAX_VALUE, (chunkPos.z() << 4) + 16);
 
         final SubLevelContainer container = SubLevelContainer.getContainer(this.level);
         assert container != null : "Sub-level container is null";
@@ -199,7 +199,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
      */
     public void saveAll() {
         if (SableConfig.SUB_LEVEL_SAVING_LOG_MESSAGE.get()) {
-            Sable.LOGGER.info("Saving sub-levels for level '{}'/{}", this.level, this.level.dimension().location());
+            Sable.LOGGER.info("Saving sub-levels for level '{}'/{}", this.level, this.level.dimension().identifier());
         }
 
         if (this.verboseLogging) {
@@ -239,7 +239,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
                 }
                 this.moveAndSaveSubLevel(chainedSubLevel, moveToChunk, uuids);
 
-                final SubLevelHoldingChunk holdingChunk = this.loadedHoldingChunks.get(moveToChunk.toLong());
+                final SubLevelHoldingChunk holdingChunk = this.loadedHoldingChunks.get(moveToChunk.pack());
                 holdingChunk.markKeepLoaded();
             }
         }
@@ -264,7 +264,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
             }
 
             if (!holdingChunk.shouldKeepLoaded()) {
-                final ChunkHolder chunkHolder = this.level.getChunkSource().chunkMap.visibleChunkMap.get(holdingChunkPos.toLong());
+                final ChunkHolder chunkHolder = this.level.getChunkSource().chunkMap.visibleChunkMap.get(holdingChunkPos.pack());
 
                 if (chunkHolder == null || Visibility.fromFullChunkStatus(chunkHolder.getFullStatus()) == Visibility.HIDDEN) {
                     this.queuedUnloads.add(holdingChunkPos);
@@ -277,7 +277,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
         }
 
         for (final ChunkPos unload : this.queuedUnloads) {
-            final SubLevelHoldingChunk holdingChunk = this.loadedHoldingChunks.get(unload.toLong());
+            final SubLevelHoldingChunk holdingChunk = this.loadedHoldingChunks.get(unload.pack());
 
             if (this.verboseLogging) {
                 Sable.LOGGER.info("Processing queued unload for chunk {} at position {}", holdingChunk, holdingChunk != null ? holdingChunk.getChunkPos() : null);
@@ -311,7 +311,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
         }
 
         for (final ChunkPos unload : this.queuedUnloads) {
-            this.loadedHoldingChunks.remove(unload.toLong());
+            this.loadedHoldingChunks.remove(unload.pack());
         }
         this.queuedUnloads.clear();
 
@@ -451,7 +451,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
      */
     @Contract("_, true -> !null")
     private @Nullable SubLevelHoldingChunk getOrLoadHoldingChunk(final ChunkPos chunkPos, final boolean create) {
-        final long longKey = chunkPos.toLong();
+        final long longKey = chunkPos.pack();
         final SubLevelHoldingChunk holdingChunk = this.loadedHoldingChunks.get(longKey);
 
         if (holdingChunk != null) {
@@ -536,7 +536,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
             Sable.LOGGER.info("Setting chunk at {} as dirty", chunkPos);
         }
 
-        this.dirtyHoldingChunks.add(chunkPos.toLong());
+        this.dirtyHoldingChunks.add(chunkPos.pack());
     }
 
     /**

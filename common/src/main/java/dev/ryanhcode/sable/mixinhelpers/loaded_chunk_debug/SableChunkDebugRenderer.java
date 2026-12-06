@@ -7,7 +7,7 @@ import dev.ryanhcode.sable.mixinterface.loaded_chunk_debug.DebugLevelChunkExtens
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -22,13 +22,13 @@ public class SableChunkDebugRenderer {
         final long time = System.currentTimeMillis();
 
         final Minecraft minecraft = Minecraft.getInstance();
-        final Entity entity = minecraft.gameRenderer.getMainCamera().getEntity();
+        final Entity entity = minecraft.gameRenderer.mainCamera().getEntity();
         final VertexConsumer builder = bufferSource.getBuffer(RenderType.debugLineStrip(1.0F));
         final Matrix4f pose = poseStack.last().pose();
 
         final ClientLevel level = minecraft.level;
-        final int minBuildHeight = level.getMinBuildHeight();
-        final int maxBuildHeight = level.getMaxBuildHeight();
+        final int minBuildHeight = level.getMinY();
+        final int maxBuildHeight = level.getMaxY();
 
         final DebugChunkProviderAttachments attachments = (DebugChunkProviderAttachments) level.getChunkSource();
         for (final LevelChunk chunk : attachments.sable$loadedChunks()) {
@@ -72,10 +72,10 @@ public class SableChunkDebugRenderer {
         }
 
         final ChunkPos ckPos = entity.chunkPosition();
-        final float x = (float) (ckPos.x * 16 - camX);
+        final float x = (float) (ckPos.x() * 16 - camX);
         float y = (float) (minBuildHeight - camY);
         float y1 = (float) (maxBuildHeight - camY);
-        final float z = (float) (ckPos.z * 16 - camZ);
+        final float z = (float) (ckPos.z() * 16 - camZ);
 
         for (int xO = 0; xO < 2; xO++) {
             for (int zO = 0; zO < 2; zO++) {

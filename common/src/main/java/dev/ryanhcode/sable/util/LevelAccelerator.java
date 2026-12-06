@@ -35,9 +35,9 @@ public class LevelAccelerator implements BlockGetter {
 
     public LevelAccelerator(final Level level) {
         this.level = level;
-        this.minBuildHeight = level.getMinBuildHeight();
-        this.maxBuildHeight = level.getMaxBuildHeight();
-        this.minSection = level.getMinSection();
+        this.minBuildHeight = level.getMinY();
+        this.maxBuildHeight = level.getMaxY();
+        this.minSection = level.getMinSectionY();
     }
 
     public void clearCache() {
@@ -95,7 +95,7 @@ public class LevelAccelerator implements BlockGetter {
     }
 
     public LevelChunk getChunk(final int chunkX, final int chunkZ) {
-        final long pos = ChunkPos.asLong(chunkX, chunkZ);
+        final long pos = ChunkPos.pack(chunkX, chunkZ);
 
         if (pos == this.cachedChunkPos && this.cachedChunkObj != null) {
             return this.cachedChunkObj;
@@ -142,7 +142,7 @@ public class LevelAccelerator implements BlockGetter {
     }
 
     @Override
-    public int getMinBuildHeight() {
+    public int getMinY() {
         return this.minBuildHeight;
     }
 }

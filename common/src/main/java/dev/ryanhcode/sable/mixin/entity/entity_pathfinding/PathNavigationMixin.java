@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.entity.entity_pathfinding;
 
+import net.minecraft.util.profiling.Profiler;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.api.entity.EntitySubLevelUtil;
@@ -76,7 +77,7 @@ public abstract class PathNavigationMixin {
                 final Pose3d pose = trackingSubLevel.logicalPose();
                 final Vec3 localMobPosition = pose.transformPositionInverse(this.mob.position());
                 final BlockPos localMobBlockPosition = BlockPos.containing(localMobPosition);
-
+                Profiler.get().push("pathfind_sub_level");
                 this.level.getProfiler().push("pathfind_sub_level");
 
                 // turn global set to local

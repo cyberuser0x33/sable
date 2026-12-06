@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.sublevel_render.impl.vanilla;
 
+import net.minecraft.util.profiling.Profiler;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -17,7 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -66,7 +67,7 @@ public abstract class LevelRendererMixin {
 
         final SubLevelRenderDispatcher dispatcher = SubLevelRenderDispatcher.get();
         dispatcher.preRenderChunks(camera);
-
+        final ProfilerFiller profiler = Profiler.get();
         final ProfilerFiller profiler = this.minecraft.getProfiler();
         profiler.push("sub_level_section_occlusion_graph");
 

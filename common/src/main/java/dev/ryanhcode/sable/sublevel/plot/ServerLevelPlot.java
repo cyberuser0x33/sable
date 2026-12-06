@@ -27,7 +27,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -121,7 +121,7 @@ public class ServerLevelPlot extends LevelPlot {
      * Logs loading errors for a plot chunk section
      */
     private static void logLoadingErrors(final ChunkPos chunkPos, final int y, final String errorText) {
-        Sable.LOGGER.error("Recoverable errors when loading plot section [{}, {}, {}]: {}", chunkPos.x, y, chunkPos.z, errorText);
+        Sable.LOGGER.error("Recoverable errors when loading plot section [{}, {}, {}]: {}", chunkPos.x(), y, chunkPos.z(), errorText);
     }
 
     /**
@@ -150,7 +150,7 @@ public class ServerLevelPlot extends LevelPlot {
         final ServerLevel serverLevel = this.getSubLevel().getLevel();
 
         if (serverLevel.getChunkSource() instanceof final ServerChunkCache cache) {
-            cache.chunkMap.updatingChunkMap.remove(pos.toLong());
+            cache.chunkMap.updatingChunkMap.remove(pos.pack());
             cache.chunkMap.modified = true;
         }
 
@@ -167,7 +167,7 @@ public class ServerLevelPlot extends LevelPlot {
             this.lightEngine.queueSectionData(LightLayer.SKY, SectionPos.of(pos, idx), null);
         }
 
-        for (int idx = serverLevel.getMinSection(); idx < serverLevel.getMaxSection(); idx++) {
+        for (int idx = serverLevel.getMinSectionY(); idx < serverLevel.getMaxSectionY(); idx++) {
             this.lightEngine.updateSectionStatus(SectionPos.of(pos, idx), true);
         }
 
@@ -226,7 +226,7 @@ public class ServerLevelPlot extends LevelPlot {
 
         // Update the chunk map if one exists
         final ServerChunkCache cache = level.getChunkSource();
-        cache.chunkMap.updatingChunkMap.put(globalChunkPos.toLong(), holder);
+        cache.chunkMap.updatingChunkMap.put(globalChunkPos.pack(), holder);
         cache.chunkMap.modified = true;
 
         super.addChunkHolder(localChunkPos, holder, initializeLighting);
@@ -267,7 +267,7 @@ public class ServerLevelPlot extends LevelPlot {
         final ServerSubLevel subLevel = this.getSubLevel();
         final PersistentEntitySectionManager<Entity> manager = subLevel.getLevel().entityManager;
         for (final PlotChunkHolder chunk : this.getLoadedChunks()) {
-            final Stream<EntitySection<Entity>> sections = manager.sectionStorage.getExistingSectionsInChunk(chunk.getPos().toLong());
+            final Stream<EntitySection<Entity>> sections = manager.sectionStorage.getExistingSectionsInChunk(chunk.getPos().pack());
 
             for (final EntitySection<Entity> section : sections.toList()) {
                 final List<Entity> entities = section.getEntities().toList();
@@ -334,10 +334,10 @@ public class ServerLevelPlot extends LevelPlot {
      */
     public CompoundTag save() {
         final CompoundTag tag = new CompoundTag();
-        tag.putInt("plot_x", this.plotPos.x - this.container.getOrigin().x);
-        tag.putInt("plot_z", this.plotPos.z - this.container.getOrigin().y);
+        tag.putInt("plot_x", this.plotPos.x() - this.container.getOrigin().x);
+        tag.putInt("plot_z", this.plotPos.z() - this.container.getOrigin().y);
         tag.putInt("log_size", this.logSize);
-        tag.putString("biome", this.biome.location().toString());
+        tag.putString("biome", this.biome.identifier().toString());
         tag.putInt("data_version", DATA_VERSION);
 
         final ServerLevel level = this.getSubLevel().getLevel();
@@ -409,7 +409,7 @@ public class ServerLevelPlot extends LevelPlot {
             SablePlotPlatform.INSTANCE.writeLightData(chunkTag, level.registryAccess(), chunk);
             SablePlotPlatform.INSTANCE.writeChunkAttachments(chunkTag, level.registryAccess(), chunk);
 
-            chunks.put(String.valueOf(ChunkPos.asLong(local.x, local.z)), chunkTag);
+            chunks.put(String.valueOf(ChunkPos.pack(local.x(), local.z())), chunkTag);
         }
 
         tag.put("chunks", chunks);
@@ -434,7 +434,7 @@ public class ServerLevelPlot extends LevelPlot {
         final ServerLevel level = subLevel.getLevel();
 
         if (tag.contains("biome")) {
-            final ResourceLocation location = ResourceLocation.tryParse(tag.getString("biome"));
+            final Identifier location = Identifier.tryParse(tag.getString("biome"));
 
             if (location != null) {
                 this.biome = ResourceKey.create(Registries.BIOME, location);
@@ -497,10 +497,10 @@ public class ServerLevelPlot extends LevelPlot {
 
             if (dataVersion >= 0) {
                 final LevelChunkTicks<Block> blockTicks = LevelChunkTicks.load(
-                        chunkTag.getList("block_ticks", Tag.TAG_COMPOUND), id -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(id)), global
+                        chunkTag.getList("block_ticks", Tag.TAG_COMPOUND), id -> BuiltInRegistries.BLOCK.getOptional(Identifier.tryParse(id)), global
                 );
                 final LevelChunkTicks<Fluid> fluidTicks = LevelChunkTicks.load(
-                        chunkTag.getList("fluid_ticks", Tag.TAG_COMPOUND), id -> BuiltInRegistries.FLUID.getOptional(ResourceLocation.tryParse(id)), global
+                        chunkTag.getList("fluid_ticks", Tag.TAG_COMPOUND), id -> BuiltInRegistries.FLUID.getOptional(Identifier.tryParse(id)), global
                 );
 
                 //noinspection unchecked
@@ -643,8 +643,8 @@ public class ServerLevelPlot extends LevelPlot {
                 final LevelChunkSection section = levelChunkSections[i];
                 if (!section.hasOnlyAir()) {
                     final int sectionY = chunk.getSectionYFromSectionIndex(i);
-                    physicsSystem.getTicketManager().addTicketForSection(level, SectionPos.of(global.x, sectionY, global.z));
-                    physicsSystem.getPipeline().handleChunkSectionAddition(section, global.x, sectionY, global.z, true);
+                    physicsSystem.getTicketManager().addTicketForSection(level, SectionPos.of(global.x(), sectionY, global.z()));
+                    physicsSystem.getPipeline().handleChunkSectionAddition(section, global.x(), sectionY, global.z(), true);
                 }
             }
         }
@@ -666,7 +666,7 @@ public class ServerLevelPlot extends LevelPlot {
         this.liftProviders.remove(pos.asLong());
 
         if (state.getBlock() instanceof final BlockSubLevelLiftProvider prov) {
-            this.liftProviders.put(pos.asLong(), new BlockSubLevelLiftProvider.LiftProviderContext(pos, state, Vec3.atLowerCornerOf(prov.sable$getNormal(state).getNormal())));
+            this.liftProviders.put(pos.asLong(), new BlockSubLevelLiftProvider.LiftProviderContext(pos, state, Vec3.atLowerCornerOf(prov.sable$getNormal(state).getUnitVec3i())));
         }
     }
 

@@ -19,7 +19,7 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
@@ -128,7 +128,7 @@ public class ExplosionMixin {
                     final SubLevelPhysicsSystem physicsSystem = ((ServerSubLevelContainer) container).physicsSystem();
                     final RigidBodyHandle handle = physicsSystem.getPhysicsHandle(serverSubLevel);
 
-                    final Vec3 pos = blockpos.getCenter();
+                    final Vec3 pos = Vec3.atCenterOf(blockpos);
                     final Vec3 force = pos.subtract(localExplosionPosition).normalize().scale(5.0);
                     handle.applyImpulseAtPoint(pos, force);
                 }

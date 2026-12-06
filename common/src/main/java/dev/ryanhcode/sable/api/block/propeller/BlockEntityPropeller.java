@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.api.block.propeller;
 
+import net.minecraft.world.phys.Vec3;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
@@ -42,7 +43,7 @@ public interface BlockEntityPropeller {
     }
 
     default double getCurrentAirPressure() {
-        final Level level = this.getLevel();
+        return DimensionPhysicsData.getAirPressure(level, Sable.HELPER.projectOutOfSubLevel(level, JOMLConversion.toJOML(Vec3.atCenterOf(this.getBlockPos()))));
         return DimensionPhysicsData.getAirPressure(level, Sable.HELPER.projectOutOfSubLevel(level, JOMLConversion.toJOML(this.getBlockPos().getCenter())));
     }
 

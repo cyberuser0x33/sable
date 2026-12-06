@@ -20,7 +20,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -60,7 +60,7 @@ public abstract class SodiumWorldRendererMixin {
     @Inject(method = "setupTerrain", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/RenderSectionManager;markGraphDirty()V"))
     public void sable$markGraphDirty(final Camera camera, final Viewport viewport, final boolean spectator, final boolean updateChunksImmediately, final CallbackInfo ci) {
         final Iterable<ClientSubLevel> sublevels = ((ClientSubLevelContainer) ((SubLevelContainerHolder) this.level).sable$getPlotContainer()).getAllSubLevels();
-        final Vec3 cameraPosition = camera.getPosition();
+        final Vec3 cameraPosition = camera.position();
         final Minecraft minecraft = Minecraft.getInstance();
         final Frustum frustum = minecraft.levelRenderer.cullingFrustum;
         SubLevelRenderDispatcher.get().updateCulling(sublevels, cameraPosition.x, cameraPosition.y, cameraPosition.z, VeilRenderBridge.create(frustum), minecraft.player.isSpectator());
@@ -100,7 +100,7 @@ public abstract class SodiumWorldRendererMixin {
         final SubLevelRenderDispatcher renderDispatcher = SubLevelRenderDispatcher.get();
 
         final Minecraft minecraft = Minecraft.getInstance();
-        final float partialTicks = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+        final float partialTicks = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         final List<ClientSubLevel> subLevels = SubLevelContainer.getContainer(this.level).getAllSubLevels();
 
         final Matrix4f modelView = new Matrix4f(matrices.modelView());

@@ -87,7 +87,7 @@ public class SableClientGizmoHandler {
 
         final Minecraft minecraft = Minecraft.getInstance();
         final ClientLevel level = minecraft.level;
-        final Vec3 cameraPos = camera.getPosition();
+        final Vec3 cameraPos = camera.position();
         final SubLevelContainer container = SubLevelContainer.getContainer(level);
         assert container != null;
 
@@ -108,7 +108,7 @@ public class SableClientGizmoHandler {
 
             for (final Direction.Axis axis : Direction.Axis.VALUES) {
                 final Direction dir = Direction.get(Direction.AxisDirection.POSITIVE, axis);
-                final Vec3i normal = dir.getNormal();
+                final Vec3i normal = dir.getUnitVec3i();
 
                 float r = (float) (Math.max(normal.getX(), 0.2) * 0.8);
                 float g = (float) (Math.max(normal.getY(), 0.2) * 0.8);
@@ -138,7 +138,7 @@ public class SableClientGizmoHandler {
     private void updateSelection() {
         final Minecraft minecraft = Minecraft.getInstance();
         final ClientLevel level = minecraft.level;
-        final Vec3 cameraPos = minecraft.gameRenderer.getMainCamera().getPosition();
+        final Vec3 cameraPos = minecraft.gameRenderer.mainCamera().getPosition();
 
         final PoseStack poseStack = new PoseStack();
 
@@ -156,7 +156,7 @@ public class SableClientGizmoHandler {
 
             for (final Direction.Axis axis : Direction.Axis.VALUES) {
                 final Direction dir = Direction.get(Direction.AxisDirection.POSITIVE, axis);
-                final Vec3i normal = dir.getNormal();
+                final Vec3i normal = dir.getUnitVec3i();
 
                 final Vec3 normalD = new Vec3(normal.getX(), normal.getY(), normal.getZ());
                 final Vec3 expandDir = normalD
@@ -186,7 +186,7 @@ public class SableClientGizmoHandler {
         final double yPos = mouseHandler.ypos() / (double) window.getScreenHeight() * 2.0 - 1.0;
 
         final GameRenderer gameRenderer = minecraft.gameRenderer;
-        final double fov = gameRenderer.getFov(gameRenderer.getMainCamera(), partialTicks, true);
+        final double fov = gameRenderer.getFov(gameRenderer.mainCamera(), partialTicks, true);
         final Matrix4f proj = gameRenderer.getProjectionMatrix(fov);
 
         final float yaw = player.getViewYRot(partialTicks);

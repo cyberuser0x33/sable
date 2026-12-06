@@ -69,12 +69,12 @@ public class GizmoScreen extends Screen {
             final int ordinal = (this.activeSelection.axis().ordinal() + 1) % 3;
             final Direction.Axis axis = Direction.Axis.VALUES[ordinal];
 
-            final Vector3d dragNormal = JOMLConversion.atLowerCornerOf(Direction.get(Direction.AxisDirection.POSITIVE, this.activeSelection.axis()).getNormal());
+            final Vector3d dragNormal = JOMLConversion.atLowerCornerOf(Direction.get(Direction.AxisDirection.POSITIVE, this.activeSelection.axis()).getUnitVec3i());
 
             final Vector3d pos = JOMLConversion.toJOML(minecraft.player.getEyePosition());
             final Vector3d relativePos = new Vector3d(pos).sub(subLevel.logicalPose().position());
 
-            final Vector3d planeNormal = JOMLConversion.atLowerCornerOf(Direction.get(Direction.AxisDirection.POSITIVE, axis).getNormal());
+            final Vector3d planeNormal = JOMLConversion.atLowerCornerOf(Direction.get(Direction.AxisDirection.POSITIVE, axis).getUnitVec3i());
             if (relativePos.dot(planeNormal) < 0.0) {
                 planeNormal.negate();
             }

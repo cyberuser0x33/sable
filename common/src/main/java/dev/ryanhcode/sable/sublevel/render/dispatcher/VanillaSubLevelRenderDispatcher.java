@@ -21,7 +21,7 @@ import foundry.veil.api.client.render.profiler.RenderProfilerCounter;
 import foundry.veil.api.client.render.profiler.VeilRenderProfiler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.PrioritizeChunkUpdates;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
@@ -104,7 +104,7 @@ public class VanillaSubLevelRenderDispatcher implements SubLevelRenderDispatcher
             // Force-rebuild the data
             final SubLevelRenderData data = this.createRenderData(subLevel);
             if (data instanceof VanillaChunkedSubLevelRenderData) {
-                data.compileSections(PrioritizeChunkUpdates.NEARBY, new RenderRegionCache(), Minecraft.getInstance().gameRenderer.getMainCamera());
+                data.compileSections(PrioritizeChunkUpdates.NEARBY, new RenderRegionCache(), Minecraft.getInstance().gameRenderer.mainCamera());
             }
 
             return data;
@@ -112,7 +112,7 @@ public class VanillaSubLevelRenderDispatcher implements SubLevelRenderDispatcher
 
         if (renderData instanceof final VanillaChunkedSubLevelRenderData chunkedRenderData) {
             chunkedRenderData.resize();
-            chunkedRenderData.compileSections(PrioritizeChunkUpdates.NEARBY, new RenderRegionCache(), Minecraft.getInstance().gameRenderer.getMainCamera());
+            chunkedRenderData.compileSections(PrioritizeChunkUpdates.NEARBY, new RenderRegionCache(), Minecraft.getInstance().gameRenderer.mainCamera());
         }
         return renderData;
     }

@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -30,7 +30,7 @@ public class SableSkyLightShadows {
 
     public static final float SHADOW_VOLUME_SIZE = 256f / 2f;
 
-    private static final ResourceLocation FRAMEBUFFER_NAME = Sable.sablePath("sub_level_shadow");
+    private static final Identifier FRAMEBUFFER_NAME = Sable.sablePath("sub_level_shadow");
     private static final Matrix4f PROJECTION_MAT = new Matrix4f();
     private static final Vector3d SHADOW_CAMERA_POSITION = new Vector3d();
     private static final Quaternionf SHADOW_CAMERA_ORIENTATION = new Quaternionf();
@@ -73,7 +73,7 @@ public class SableSkyLightShadows {
             PROJECTION_MAT.identity().ortho(-SHADOW_VOLUME_SIZE, SHADOW_VOLUME_SIZE, -SHADOW_VOLUME_SIZE, SHADOW_VOLUME_SIZE, 0.5f, SHADOW_VOLUME_SIZE);
 
             // account for the smaller screen size
-            final Vec3 cameraPosition = camera.getPosition();
+            final Vec3 cameraPosition = camera.position();
             final Vec3 shadowCameraPosition = new Vec3(cameraPosition.x, cameraPosition.y + SHADOW_VOLUME_SIZE / 2.0f, cameraPosition.z);
 
             JOMLConversion.toJOML(shadowCameraPosition, SHADOW_CAMERA_POSITION);
@@ -104,7 +104,7 @@ public class SableSkyLightShadows {
 
         final Uniform offsetUniform = shader.getUniform(SableDynamicSkyLightShadowPreProcessor.SHADOW_ORIGIN_UNIFORM);
         if (offsetUniform != null) {
-            final Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            final Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().getPosition();
             offsetUniform.set((float) (SHADOW_CAMERA_POSITION.x - camera.x), (float) (SHADOW_CAMERA_POSITION.y - camera.y), (float) (SHADOW_CAMERA_POSITION.z - camera.z));
         }
 

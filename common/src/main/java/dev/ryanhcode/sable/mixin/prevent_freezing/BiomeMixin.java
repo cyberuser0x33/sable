@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.prevent_freezing;
 
+import net.minecraft.world.phys.Vec3;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.ryanhcode.sable.ActiveSableCompanion;
@@ -25,7 +26,7 @@ public class BiomeMixin {
             final ActiveSableCompanion helper = Sable.HELPER;
             final SubLevel parent = helper.getContaining(level, blockPos);
             BlockPos projectedPos = blockPos;
-            if (parent != null) { //inverse project block pos
+                projectedPos = BlockPos.containing(parent.logicalPose().transformPosition(Vec3.atCenterOf(projectedPos)));
                 projectedPos = BlockPos.containing(parent.logicalPose().transformPosition(projectedPos.getCenter()));
             }
             final BoundingBox3d bb3d = new BoundingBox3d(projectedPos);

@@ -342,7 +342,7 @@ public class SubLevelAssemblyHelper {
             }
             final ChunkPos chunk = new ChunkPos(transform.apply(block));
 
-            final Vector2i jomlChunkPos = new Vector2i(chunk.x, chunk.z);
+            final Vector2i jomlChunkPos = new Vector2i(chunk.x(), chunk.z());
             if (chunkBoundsMin == null) {
                 chunkBoundsMin = new Vector2i(jomlChunkPos);
                 chunkBoundsMax = new Vector2i(jomlChunkPos);
@@ -536,14 +536,14 @@ public class SubLevelAssemblyHelper {
         }
 
         public Vec3 apply(Vec3 pos) {
-            pos = pos.subtract(this.anchorPos.getCenter())
+            pos = pos.subtract(Vec3.atCenterOf(this.anchorPos))
                     .yRot((float) (this.angle * Math.PI / 2.0))
-                    .add(this.resultingAnchorPos.getCenter());
+                    .add(Vec3.atCenterOf(this.resultingAnchorPos));
             return pos;
         }
 
         public BlockPos apply(final BlockPos pos) {
-            return BlockPos.containing(this.apply(pos.getCenter()));
+            return BlockPos.containing(this.apply(Vec3.atCenterOf(pos)));
         }
 
         public BlockState apply(BlockState state) {
