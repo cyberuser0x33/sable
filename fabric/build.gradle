@@ -74,8 +74,8 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 loom {
-    // accessWidenerPath is OFF: the old 1.21.1 sable.accesswidener does not fit 26.3.
-    // It will be regenerated from accesstransformer.cfg in the next cycle.
+    def aw = rootProject.file('common/src/main/resources/sable.accesswidener')
+    if (aw.exists()) accessWidenerPath = aw
     runs {
         client { client(); ideConfigGenerated(true); runDir('runs/client') }
         server { server(); ideConfigGenerated(true); runDir('runs/server') }

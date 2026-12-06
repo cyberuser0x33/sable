@@ -5,6 +5,7 @@
   "name": "${mod_name}",
   "description": "${description}",
   "authors": ["${mod_author}"],
+  "accessWidener": "sable.accesswidener",
   "contact": { "issues": "${issues}" },
   "license": "${license}",
   "environment": "*",
