@@ -116,7 +116,7 @@ public class LevelAccelerator implements BlockGetter {
     }
 
     private @NotNull LevelChunk grabChunkFast(final int chunkX, final int chunkZ, final long pos) {
-        if (this.level.isClientSide) {
+        if (this.level.isClientSide()) {
             return this.level.getChunk(chunkX, chunkZ);
         }
 

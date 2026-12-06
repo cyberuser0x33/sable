@@ -303,7 +303,7 @@ public abstract class LevelPlot {
      * Updates & rebuilds the block bounding box of this plot.
      */
     public void updateBoundingBox() {
-        if (this.subLevel.getLevel().isClientSide) {
+        if (this.subLevel.getLevel().isClientSide()) {
             return;
         }
 
@@ -388,7 +388,7 @@ public abstract class LevelPlot {
             // One block of margin to prevent black face lighting at the edges of chunks
             final BlockPos offsetPos = blockPos.relative(direction, 2);
 
-            final ChunkPos globalChunk = new ChunkPos(offsetPos);
+            final ChunkPos globalChunk = ChunkPos.containing(offsetPos);
 
             if (this.getChunk(this.toLocal(globalChunk)) == null) {
                 // Add the chunk if it's missing

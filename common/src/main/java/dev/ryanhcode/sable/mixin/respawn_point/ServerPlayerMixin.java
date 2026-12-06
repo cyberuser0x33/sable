@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.respawn_point;
 
+import net.minecraft.core.UUIDUtil;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
@@ -105,14 +106,14 @@ public abstract class ServerPlayerMixin implements ServerPlayerRespawnExtension 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void sable$addRespawnPoint(final CompoundTag compoundTag, final CallbackInfo ci) {
         if (this.sable$respawnPoint != null) {
-            compoundTag.putUUID("RespawnPoint", this.sable$respawnPoint);
+            compoundTag.store("RespawnPoint", UUIDUtil.CODEC, this.sable$respawnPoint);
         }
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void sable$readRespawnPoint(final CompoundTag compoundTag, final CallbackInfo ci) {
-        if (compoundTag.hasUUID("RespawnPoint")) {
-            this.sable$respawnPoint = compoundTag.getUUID("RespawnPoint");
+        if (compoundTag.contains("RespawnPoint")) {
+            this.sable$respawnPoint = compoundTag.read("RespawnPoint", UUIDUtil.CODEC).orElseThrow();
         }
     }
 

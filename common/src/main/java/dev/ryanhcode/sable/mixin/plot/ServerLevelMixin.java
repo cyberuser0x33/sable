@@ -95,7 +95,7 @@ public abstract class ServerLevelMixin extends Level {
         final SubLevelContainer plotContainer = SubLevelContainer.getContainer((ServerLevel) (Object) this);
         assert plotContainer != null;
 
-        if (plotContainer.getPlot(new ChunkPos(chunkPos)) != null) {
+        if (plotContainer.getPlot(ChunkPos.unpack(chunkPos)) != null) {
             return true;
         }
 

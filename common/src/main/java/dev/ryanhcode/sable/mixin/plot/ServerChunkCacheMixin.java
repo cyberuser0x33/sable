@@ -110,7 +110,7 @@ public class ServerChunkCacheMixin {
     private boolean isPositionTicking(final boolean original, final long chunkPos) {
         final SubLevelContainer container = this.sable$getPlotContainer();
         if (container.inBounds(ChunkPos.getX(chunkPos), ChunkPos.getZ(chunkPos))) {
-            final LevelChunk chunk = container.getChunk(new ChunkPos(chunkPos));
+            final LevelChunk chunk = container.getChunk(ChunkPos.unpack(chunkPos));
             return chunk != null;
         }
 
@@ -121,7 +121,7 @@ public class ServerChunkCacheMixin {
     private void getFullChunk(final long pos, final Consumer<LevelChunk> consumer, final CallbackInfo ci) {
         final SubLevelContainer container = this.sable$getPlotContainer();
         if (container.inBounds(ChunkPos.getX(pos), ChunkPos.getZ(pos))) {
-            final ChunkPos chunkPos = new ChunkPos(pos);
+            final ChunkPos chunkPos = ChunkPos.unpack(pos);
             final LevelChunk chunk = container.getChunk(chunkPos);
 
             if (chunk != null) {
@@ -136,7 +136,7 @@ public class ServerChunkCacheMixin {
     private void blockChanged(final BlockPos blockPos, final CallbackInfo ci) {
         final SubLevelContainer container = this.sable$getPlotContainer();
 
-        final ChunkPos pos = new ChunkPos(blockPos);
+        final ChunkPos pos = ChunkPos.containing(blockPos);
         if (container.inBounds(pos)) {
             final PlotChunkHolder holder = container.getChunkHolder(pos);
 

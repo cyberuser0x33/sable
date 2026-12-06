@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.punching;
 
+import net.minecraft.core.UUIDUtil;
 import dev.ryanhcode.sable.index.SableTags;
 import dev.ryanhcode.sable.network.client.ClientSubLevelPunchHelper;
 import net.minecraft.client.Minecraft;

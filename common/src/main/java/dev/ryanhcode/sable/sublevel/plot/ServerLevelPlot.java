@@ -420,7 +420,7 @@ public class ServerLevelPlot extends LevelPlot {
      * Deserializes a plot from an NBT tag
      */
     public void load(final CompoundTag tag) {
-        final int logSize = tag.getInt("log_size");
+        final int logSize = tag.getIntOr("log_size", 0);
         if (logSize != this.logSize) {
             throw new IllegalArgumentException("Log size mismatch");
         }
@@ -434,15 +434,15 @@ public class ServerLevelPlot extends LevelPlot {
         final ServerLevel level = subLevel.getLevel();
 
         if (tag.contains("biome")) {
-            final Identifier location = Identifier.tryParse(tag.getString("biome"));
+            final Identifier location = Identifier.tryParse(tag.getStringOr("biome", ""));
 
             if (location != null) {
                 this.biome = ResourceKey.create(Registries.BIOME, location);
             }
         }
 
-        final CompoundTag chunks = tag.getCompound("chunks");
-        for (final String key : chunks.getAllKeys()) {
+        final CompoundTag chunks = tag.getCompoundOrEmpty("chunks");
+        for (final String key : chunks.keySet()) {
             final long chunkPos = Long.parseLong(key);
 
             final int x = ChunkPos.getX(chunkPos);
@@ -450,24 +450,24 @@ public class ServerLevelPlot extends LevelPlot {
             final ChunkPos local = new ChunkPos(x, z);
             final ChunkPos global = this.toGlobal(local);
 
-            final CompoundTag chunkTag = chunks.getCompound(key);
-            final CompoundTag sectionsTag = chunkTag.getCompound("sections");
+            final CompoundTag chunkTag = chunks.getCompoundOrEmpty(key);
+            final CompoundTag sectionsTag = chunkTag.getCompoundOrEmpty("sections");
 
             this.newNonLitChunk(global);
             final LevelChunk chunk = this.getChunk(local);
 
             boolean hasLit = false;
-            for (final String sectionKey : sectionsTag.getAllKeys()) {
+            for (final String sectionKey : sectionsTag.keySet()) {
                 final int yIndex = Integer.parseInt(sectionKey);
 
 
                 final LevelChunkSection[] sections = chunk.getSections();
 
                 final PalettedContainer<BlockState> palettedContainer;
-                final CompoundTag sectionTag = sectionsTag.getCompound(sectionKey);
+                final CompoundTag sectionTag = sectionsTag.getCompoundOrEmpty(sectionKey);
 
-                palettedContainer = BLOCK_STATE_CODEC.parse(NbtOps.INSTANCE, sectionTag.getCompound("block_states"))
-                        .promotePartial(string -> logLoadingErrors(new ChunkPos(chunkPos), chunk.getSectionYFromSectionIndex(yIndex), string))
+                palettedContainer = BLOCK_STATE_CODEC.parse(NbtOps.INSTANCE, sectionTag.getCompoundOrEmpty("block_states"))
+                        .promotePartial(string -> logLoadingErrors(ChunkPos.unpack(chunkPos), chunk.getSectionYFromSectionIndex(yIndex), string))
                         .getOrThrow(ChunkSerializer.ChunkReadException::new);
 
                 final Registry<Biome> biomeRegistry = level.registryAccess().registryOrThrow(Registries.BIOME);
@@ -477,8 +477,8 @@ public class ServerLevelPlot extends LevelPlot {
 
                 final SectionPos sectionPos = SectionPos.of(global, level.getSectionYFromSectionIndex(yIndex));
 
-                final boolean hasBlockLight = this.lightEngine.blockEngine != null && sectionTag.contains("BlockLight", Tag.TAG_BYTE_ARRAY);
-                final boolean hasSkyLight = this.lightEngine.skyEngine != null && level.dimensionType().hasSkyLight() && sectionTag.contains("SkyLight", Tag.TAG_BYTE_ARRAY);
+                final boolean hasBlockLight = this.lightEngine.blockEngine != null && sectionTag.contains("BlockLight");
+                final boolean hasSkyLight = this.lightEngine.skyEngine != null && level.dimensionType().hasSkyLight() && sectionTag.contains("SkyLight");
                 if (hasBlockLight || hasSkyLight) {
                     if (!hasLit) {
                         this.lightEngine.retainData(global, true);
@@ -486,21 +486,21 @@ public class ServerLevelPlot extends LevelPlot {
                     }
 
                     if (hasBlockLight) {
-                        this.lightEngine.queueSectionData(LightLayer.BLOCK, sectionPos, new DataLayer(sectionTag.getByteArray("BlockLight")));
+                        this.lightEngine.queueSectionData(LightLayer.BLOCK, sectionPos, new DataLayer(sectionTag.getByteArray("BlockLight").orElse(new byte[0])));
                     }
 
                     if (hasSkyLight) {
-                        this.lightEngine.queueSectionData(LightLayer.SKY, sectionPos, new DataLayer(sectionTag.getByteArray("SkyLight")));
+                        this.lightEngine.queueSectionData(LightLayer.SKY, sectionPos, new DataLayer(sectionTag.getByteArray("SkyLight").orElse(new byte[0])));
                     }
                 }
             }
 
             if (dataVersion >= 0) {
                 final LevelChunkTicks<Block> blockTicks = LevelChunkTicks.load(
-                        chunkTag.getList("block_ticks", Tag.TAG_COMPOUND), id -> BuiltInRegistries.BLOCK.getOptional(Identifier.tryParse(id)), global
+                        chunkTag.getListOrEmpty("block_ticks"), id -> BuiltInRegistries.BLOCK.getOptional(Identifier.tryParse(id)), global
                 );
                 final LevelChunkTicks<Fluid> fluidTicks = LevelChunkTicks.load(
-                        chunkTag.getList("fluid_ticks", Tag.TAG_COMPOUND), id -> BuiltInRegistries.FLUID.getOptional(Identifier.tryParse(id)), global
+                        chunkTag.getListOrEmpty("fluid_ticks"), id -> BuiltInRegistries.FLUID.getOptional(Identifier.tryParse(id)), global
                 );
 
                 //noinspection unchecked
@@ -508,13 +508,13 @@ public class ServerLevelPlot extends LevelPlot {
                 //noinspection unchecked
                 ((LevelChunkTicksExtension<Fluid>) chunk.getFluidTicks()).sable$copy(fluidTicks);
 
-                final CompoundTag heightMapsTag = chunkTag.getCompound("heightmaps");
+                final CompoundTag heightMapsTag = chunkTag.getCompoundOrEmpty("heightmaps");
                 final EnumSet<Heightmap.Types> enumset = EnumSet.noneOf(Heightmap.Types.class);
 
                 for (final Heightmap.Types heightMapType : chunk.getPersistedStatus().heightmapsAfter()) {
                     final String heightMapKey = heightMapType.getSerializationKey();
-                    if (heightMapsTag.contains(heightMapKey, Tag.TAG_LONG_ARRAY)) {
-                        chunk.setHeightmap(heightMapType, heightMapsTag.getLongArray(heightMapKey));
+                    if (heightMapsTag.contains(heightMapKey)) {
+                        chunk.setHeightmap(heightMapType, heightMapsTag.getLongArray(heightMapKey).orElse(new long[0]));
                     } else {
                         enumset.add(heightMapType);
                     }
@@ -524,7 +524,7 @@ public class ServerLevelPlot extends LevelPlot {
 
                 SablePlotPlatform.INSTANCE.readLightData(chunkTag, level.registryAccess(), chunk);
 
-                chunk.setLightCorrect(chunkTag.getBoolean("isLightOn"));
+                chunk.setLightCorrect(chunkTag.getBooleanOr("isLightOn", false));
             }
 
             // Setup lighting
@@ -532,12 +532,12 @@ public class ServerLevelPlot extends LevelPlot {
 
             SablePlotPlatform.INSTANCE.readChunkAttachments(chunkTag, level.registryAccess(), chunk);
 
-            final ListTag blockEntitiesTag = chunkTag.getList("block_entities", 10);
+            final ListTag blockEntitiesTag = chunkTag.getListOrEmpty("block_entities");
 
             // Add block entities
             for (int i = 0; i < blockEntitiesTag.size(); i++) {
-                final CompoundTag blockEntityTag = blockEntitiesTag.getCompound(i);
-                final boolean keepBlockEntityPacked = blockEntityTag.getBoolean("keepPacked");
+                final CompoundTag blockEntityTag = blockEntitiesTag.getCompoundOrEmpty(i);
+                final boolean keepBlockEntityPacked = blockEntityTag.getBooleanOr("keepPacked", false);
 
                 if (keepBlockEntityPacked) {
                     chunk.setBlockEntityNbt(blockEntityTag);
@@ -567,7 +567,7 @@ public class ServerLevelPlot extends LevelPlot {
         final BlockPos.MutableBlockPos globalBlockPos = new BlockPos.MutableBlockPos();
 
         // go through them all again
-        for (final String key : chunks.getAllKeys()) {
+        for (final String key : chunks.keySet()) {
             final long chunkPos = Long.parseLong(key);
 
             final int x = ChunkPos.getX(chunkPos);
@@ -628,7 +628,7 @@ public class ServerLevelPlot extends LevelPlot {
         subLevel.updateMergedMassData(1.0f);
         physicsSystem.getPipeline().onStatsChanged(subLevel);
 
-        for (final String key : chunks.getAllKeys()) {
+        for (final String key : chunks.keySet()) {
             final long chunkPos = Long.parseLong(key);
 
             final int x = ChunkPos.getX(chunkPos);
